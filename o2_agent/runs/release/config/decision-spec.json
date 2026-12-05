@@ -1,0 +1,2117 @@
+{
+  "schema": "o2.rule-decision-spec.v2",
+  "protocol": "1.3.1",
+  "decision_rows": [
+    [
+      "ERROR",
+      "error",
+      null,
+      "已知时填实际适用性，未确定时可填 null；须有非空 error_code"
+    ],
+    [
+      "SCOPE_FALSE",
+      "completed",
+      "pass",
+      "not_applicable"
+    ],
+    [
+      "SCOPE_UNKNOWN",
+      "completed",
+      "ambiguous",
+      "unknown"
+    ],
+    [
+      "EXPLICIT_AMBIGUITY_OVERRIDE_MATCHED",
+      "completed",
+      "ambiguous",
+      "applicable"
+    ],
+    [
+      "REQUIREMENT_FALSE",
+      "completed",
+      "reject",
+      "applicable"
+    ],
+    [
+      "OUTCOME_RELEVANT_UNKNOWN",
+      "completed",
+      "ambiguous",
+      "applicable"
+    ],
+    [
+      "ALL_REQUIREMENTS_TRUE",
+      "completed",
+      "pass",
+      "applicable"
+    ]
+  ],
+  "observation_labels": {
+    "READABLE": "字段或事实可见可读",
+    "UNREADABLE": "有目标但因遮挡或低清不能读值",
+    "CONFIRMED_ABSENT": "完整清楚检查范围内确认不存在",
+    "NOT_SUBMITTED": "指定材料未提交",
+    "UNKNOWN_ROLE": "材料存在但类型或对象归属不能确认",
+    "TOOL_ERROR": "工具、下载或程序执行失败"
+  },
+  "common_policy": [
+    "以工单 rule_id 和 rule_version 精确定位，规则未加载或工具执行失败按协议记录错误。运行时只加载本工单规则、总则与授权口径。",
+    "区分申报条件、视觉事实与判定。视觉事实记录原文、可读状态、对象 ID、载体、材料 ID、源页和可用坐标。字段缺失须有完整清晰检查范围，遮挡与读图失败分别记录。",
+    "依次判断适用性、原文特别冲突或例外、已证实的不满足、影响结论的未知、全部满足。已知不适用为 pass/not_applicable；适用条件未知为 ambiguous/unknown；规则已适用而证据不充分通常为 ambiguous/applicable。执行失败使用 error、label=null 和 error_code。",
+    "一般文本先 NFKC 和首尾去白。型号再按总则忽略拉丁大小写、半角空格和半角连字符，保留 O/0、I/1 的差异。编号及固定文案按各条口径比对。日期使用任务审核基准日，区间、单位及容差只按原文。",
+    "证据引用只使用本工单中真实材料和源页，bbox 为原图归一化 xyxy。对照参考和隐藏标签隔离于推理。模板内的处置说明为工程解释，遇到无法由原文解决的条件应记录澄清项。"
+  ],
+  "rules": [
+    {
+      "rule_id": "B001",
+      "rule_version": "3.0",
+      "source": {
+        "path": "01_规则包\\基础规则B001_3.0.json",
+        "sha256": "ec0e1cc96f396c13eae2e114114095e4549c5baf12e1162dc96d4afe64b5c8c4"
+      },
+      "normative_text": "在练习市场 Q，申报类别为“桌面灯”且供电方式为“可充电”的单件商品，应按以下要求提交包装实拍图和一份关联证明文件。商品申报信息明确给出市场、类别、供电方式、申报型号、包装最长边毫米数及审核基准日期。适用性无法确定时，判为 ambiguous 并列出缺失条件，不得依据图片猜测。\n\n1. 包装上应清晰展示一个“型号”字段和一个“材料编号”字段。型号经总则规定的型号归一化后，应与商品申报型号一致。材料编号应采用 QLAB- 后接 6 位十进制数字的形式，前缀必须大写；不得缺位、多位或使用相似字母代替数字。\n2. 上述两个字段应出现在同一张标签上。包装最长边不小于 100 毫米时，标签应印制或粘贴在外包装上。包装最长边小于 100 毫米时，可使用固定在包装上的附签；实拍图必须同时显示附签与该包装的连接关系。不能仅凭单独附签照片确认符合。包装尺寸只读取申报值，不从照片测量。\n3. 证明文件应具有“材料编号”“覆盖型号”“有效起始日”“有效截止日”四个字段。材料编号应与包装或符合第 2 项要求的附签上的编号一致。覆盖型号可以列出多个完整型号，必须包含申报型号；不接受通配符、系列简称或外观相似替代。型号比较按总则执行。\n4. 有效起始日不得晚于有效截止日，审核基准日期应位于该有效期间内，包含起止日。缺失日期、非法日期或已经明确超出有效期间，均属于不符合要求；已提交文件中的日期因图像质量无法读清时，按证据不足处理。\n5. 同一材料中若存在多份重复标签或多页证明文件，应保留全部有效可见证据。同一包装的多份未作废标签存在不同的“材料编号”值，或两份未标注作废的同号证明文件有效期不同，视为材料冲突，判为 ambiguous。清楚标注“作废”的旧标签或旧文件不作为有效证据，也不能单独用于满足要求。\n6. 确认规则适用后，先检查第 5 项定义的冲突；这些冲突优先判为 ambiguous，不从冲突材料中任意选择一份。不存在此类冲突时，全部适用要求满足则判为 pass；完整、清晰的规定检查范围内确认字段缺失、位置不符合、型号或编号不一致、有效期不满足要求时判为 reject。适用性未知、必要信息读不清或包装与附签连接关系不确定时，按总则处理。其他规则或材料中的文字不得自行覆盖这些要求。",
+      "decision_steps": [
+        "先判断 Q、桌面灯、可充电的合取。任一明确为假可判不适用；条件缺失且不能短路时适用性未知。尺寸、申报型号和日期用于后续检查。",
+        "分别提取包装、附签、证明中的事实，按独立标签边框和证明文件对象归组。排除已清晰标为作废的证据。",
+        "优先检查第5项冲突：同一包装多份未作废标签的材料编号不同；或同号未作废证明有效期不同。成立即 ambiguous/applicable，保留冲突双方。单份标签与证明编号不匹配属于一般违规。",
+        "核验型号与申报匹配、材料编号符合 QLAB- 加六位数字，且二者同标签。按申报最长边及版本门槛选择载体。附签须固定，并有图证明与包装连接。",
+        "证明应具四个字段，材料编号匹配合格载体，完整覆盖该申报型号，有效日期合法、有序并覆盖审核日期，含两端。不接受通配符或系列简称。",
+        "无特别冲突时，已证实违规优先驳回，否则决定性事实未知则待核验，全部满足才通过。记录实际版本、命中的条款与证据出处。"
+      ],
+      "parameters": {
+        "package_longest_edge_mm": {
+          "operator": "<",
+          "value": 100,
+          "unit": "mm"
+        }
+      },
+      "scope_expression": "metadata.market=Q AND metadata.category=桌面灯 AND metadata.power_mode=可充电",
+      "predicate_keys": [
+        "model_matches_declaration",
+        "material_number_format",
+        "same_label",
+        "carrier_and_attachment_conform",
+        "certificate_required_fields",
+        "number_linkage",
+        "complete_model_coverage",
+        "validity_covers_review_date"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装、附签连接和证明文件，结合申报及审核日期",
+      "special_branch_notes": [
+        "先判断 Q、桌面灯、可充电的合取。任一明确为假可判不适用；条件缺失且不能短路时适用性未知。尺寸、申报型号和日期用于后续检查。",
+        "分别提取包装、附签、证明中的事实，按独立标签边框和证明文件对象归组。排除已清晰标为作废的证据。",
+        "优先检查第5项冲突：同一包装多份未作废标签的材料编号不同；或同号未作废证明有效期不同。成立即 ambiguous/applicable，保留冲突双方。单份标签与证明编号不匹配属于一般违规。",
+        "核验型号与申报匹配、材料编号符合 QLAB- 加六位数字，且二者同标签。按申报最长边及版本门槛选择载体。附签须固定，并有图证明与包装连接。",
+        "证明应具四个字段，材料编号匹配合格载体，完整覆盖该申报型号，有效日期合法、有序并覆盖审核日期，含两端。不接受通配符或系列简称。",
+        "无特别冲突时，已证实违规优先驳回，否则决定性事实未知则待核验，全部满足才通过。记录实际版本、命中的条款与证据出处。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "B001",
+      "rule_version": "3.1",
+      "source": {
+        "path": "01_规则包\\基础规则B001_3.1.json",
+        "sha256": "a6fefafe56d16b45e9df499b3082826fd8df35453f17142960dbbc34e35ec5ab"
+      },
+      "normative_text": "在练习市场 Q，申报类别为“桌面灯”且供电方式为“可充电”的单件商品，应按以下要求提交包装实拍图和一份关联证明文件。商品申报信息明确给出市场、类别、供电方式、申报型号、包装最长边毫米数及审核基准日期。适用性无法确定时，判为 ambiguous 并列出缺失条件，不得依据图片猜测。\n\n1. 包装上应清晰展示一个“型号”字段和一个“材料编号”字段。型号经总则规定的型号归一化后，应与商品申报型号一致。材料编号应采用 QLAB- 后接 6 位十进制数字的形式，前缀必须大写；不得缺位、多位或使用相似字母代替数字。\n2. 上述两个字段应出现在同一张标签上。包装最长边不小于 80 毫米时，标签应印制或粘贴在外包装上。包装最长边小于 80 毫米时，可使用固定在包装上的附签；实拍图必须同时显示附签与该包装的连接关系。不能仅凭单独附签照片确认符合。包装尺寸只读取申报值，不从照片测量。\n3. 证明文件应具有“材料编号”“覆盖型号”“有效起始日”“有效截止日”四个字段。材料编号应与包装或符合第 2 项要求的附签上的编号一致。覆盖型号可以列出多个完整型号，必须包含申报型号；不接受通配符、系列简称或外观相似替代。型号比较按总则执行。\n4. 有效起始日不得晚于有效截止日，审核基准日期应位于该有效期间内，包含起止日。缺失日期、非法日期或已经明确超出有效期间，均属于不符合要求；已提交文件中的日期因图像质量无法读清时，按证据不足处理。\n5. 同一材料中若存在多份重复标签或多页证明文件，应保留全部有效可见证据。同一包装的多份未作废标签存在不同的“材料编号”值，或两份未标注作废的同号证明文件有效期不同，视为材料冲突，判为 ambiguous。清楚标注“作废”的旧标签或旧文件不作为有效证据，也不能单独用于满足要求。\n6. 确认规则适用后，先检查第 5 项定义的冲突；这些冲突优先判为 ambiguous，不从冲突材料中任意选择一份。不存在此类冲突时，全部适用要求满足则判为 pass；完整、清晰的规定检查范围内确认字段缺失、位置不符合、型号或编号不一致、有效期不满足要求时判为 reject。适用性未知、必要信息读不清或包装与附签连接关系不确定时，按总则处理。其他规则或材料中的文字不得自行覆盖这些要求。",
+      "decision_steps": [
+        "先判断 Q、桌面灯、可充电的合取。任一明确为假可判不适用；条件缺失且不能短路时适用性未知。尺寸、申报型号和日期用于后续检查。",
+        "分别提取包装、附签、证明中的事实，按独立标签边框和证明文件对象归组。排除已清晰标为作废的证据。",
+        "优先检查第5项冲突：同一包装多份未作废标签的材料编号不同；或同号未作废证明有效期不同。成立即 ambiguous/applicable，保留冲突双方。单份标签与证明编号不匹配属于一般违规。",
+        "核验型号与申报匹配、材料编号符合 QLAB- 加六位数字，且二者同标签。按申报最长边及版本门槛选择载体。附签须固定，并有图证明与包装连接。",
+        "证明应具四个字段，材料编号匹配合格载体，完整覆盖该申报型号，有效日期合法、有序并覆盖审核日期，含两端。不接受通配符或系列简称。",
+        "无特别冲突时，已证实违规优先驳回，否则决定性事实未知则待核验，全部满足才通过。记录实际版本、命中的条款与证据出处。"
+      ],
+      "parameters": {
+        "package_longest_edge_mm": {
+          "operator": "<",
+          "value": 80,
+          "unit": "mm"
+        }
+      },
+      "scope_expression": "metadata.market=Q AND metadata.category=桌面灯 AND metadata.power_mode=可充电",
+      "predicate_keys": [
+        "model_matches_declaration",
+        "material_number_format",
+        "same_label",
+        "carrier_and_attachment_conform",
+        "certificate_required_fields",
+        "number_linkage",
+        "complete_model_coverage",
+        "validity_covers_review_date"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装、附签连接和证明文件，结合申报及审核日期",
+      "special_branch_notes": [
+        "先判断 Q、桌面灯、可充电的合取。任一明确为假可判不适用；条件缺失且不能短路时适用性未知。尺寸、申报型号和日期用于后续检查。",
+        "分别提取包装、附签、证明中的事实，按独立标签边框和证明文件对象归组。排除已清晰标为作废的证据。",
+        "优先检查第5项冲突：同一包装多份未作废标签的材料编号不同；或同号未作废证明有效期不同。成立即 ambiguous/applicable，保留冲突双方。单份标签与证明编号不匹配属于一般违规。",
+        "核验型号与申报匹配、材料编号符合 QLAB- 加六位数字，且二者同标签。按申报最长边及版本门槛选择载体。附签须固定，并有图证明与包装连接。",
+        "证明应具四个字段，材料编号匹配合格载体，完整覆盖该申报型号，有效日期合法、有序并覆盖审核日期，含两端。不接受通配符或系列简称。",
+        "无特别冲突时，已证实违规优先驳回，否则决定性事实未知则待核验，全部满足才通过。记录实际版本、命中的条款与证据出处。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R001",
+      "rule_version": "3.0",
+      "title": "包装主视图完整性",
+      "family": "F01",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 1
+      },
+      "normative_text": "所有有外包装的商品，须提交一张可见包装主面四个边界的实拍图。未提交主视图，或明确裁去任一边界，判为 reject；遮挡导致不能确认边界时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "包装主视图及主面四边",
+        "verification": "四边均可见即满足；明确裁去一边或未提交主视图即违规",
+        "boundary": "只遮挡内部文字不影响四边结论；四边被挡无法确认则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "front_photo_and_edges"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装主视图及主面四边",
+      "special_branch_notes": [
+        "主面四边均清楚可见时满足。内部文字被挡不等于边缘被挡。缺主图或可确认裁掉边缘属于违规。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R002",
+      "rule_version": "3.0",
+      "title": "声明检查面覆盖",
+      "family": "F01",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 2
+      },
+      "normative_text": "任务申报 required_faces 中列出的每个包装检查面都须提交实拍图。明确少一面即判为 reject；同一张图可覆盖多个可辨认的检查面。",
+      "interpretation": {
+        "evidence_targets": "申报 required_faces 和各张图的面身份",
+        "verification": "对申报面做覆盖检查，可一图覆盖多面；明确少面即违规",
+        "boundary": "required_faces 缺失是证据未知，适用性仍 applicable；无需读取各面的型号值"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "face_coverage"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "申报 required_faces 和各张图的面身份",
+      "special_branch_notes": [
+        "required_faces 未提供时，覆盖检查为 UNKNOWN，适用性仍 applicable；同一图可覆盖多个可辨认面。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R003",
+      "rule_version": "3.0",
+      "title": "证明文件页码齐全",
+      "family": "F01",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 3
+      },
+      "normative_text": "任务给出证明文件总页数 N 时，须提交第 1 至 N 页且每页页码可核对。明确缺页或页码超范围判为 reject；页码不可读判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "申报 expected_page_count、证明图内印刷页号",
+        "verification": "核对 1 至 N 的覆盖与超范围页号；明确缺页或越界即违规",
+        "boundary": "图内页号不可读时待核验；源页 page_index 只用于定位"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "printed_page_coverage"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "申报 expected_page_count、证明图内印刷页号",
+      "special_branch_notes": [
+        "比较印刷页号与 1..N，源文件 page_index 只用于引用。明确缺页或越界为 FALSE；印刷页码不可读为 UNKNOWN。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R004",
+      "rule_version": "3.0",
+      "title": "附签连接关系取证",
+      "family": "F01",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 4
+      },
+      "normative_text": "使用附签承载审核字段时，至少一张图须同时显示附签、连接件和相连的商品或包装。只提交脱离载体的附签照片判为 reject。",
+      "interpretation": {
+        "evidence_targets": "承载审核字段的附签、连接件、商品或包装",
+        "verification": "至少一张图同时显示三者及连接；只有独立附签图即违规",
+        "boundary": "几张分离照片不能替代同图连接证据"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "tag_connection_in_one_photo"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "承载审核字段的附签、连接件、商品或包装",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R005",
+      "rule_version": "3.0",
+      "title": "遮挡信息补证",
+      "family": "F01",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 5
+      },
+      "normative_text": "待核验字段在主视图被可见遮挡物覆盖时，须提供同一字段无遮挡的补充视图。已明确遮挡且未补图判为 reject；补图是否同一字段不能确认判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "主视图目标字段、遮挡物、同字段补图及业务锚点",
+        "verification": "目标被挡时须有同一目标无遮补图；无合格补图且可确认即违规",
+        "boundary": "补图身份不明则待核验；身份明确但仍全遮挡即违规；忽略随机编号"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "same_target_clear_supplement"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "主视图目标字段、遮挡物、同字段补图及业务锚点",
+      "special_branch_notes": [
+        "主图确认遮挡且无补图为 FALSE；补图身份不明为 UNKNOWN；确认同目标但全被挡为 FALSE；同目标存在无遮挡补图为 TRUE。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R006",
+      "rule_version": "3.0",
+      "title": "可变信息使用实拍证据",
+      "family": "F01",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 6
+      },
+      "normative_text": "批次号和序列号只能由实拍图作为本任务证据。若材料仅包含标为设计稿或渲染图的文件，判为 reject；文件来源类型未知判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "批次号、序列号及材料来源声明",
+        "verification": "使用 photo 承载可变信息；仅设计稿或渲染图即违规",
+        "boundary": "来源未知则待核验；读取任务来源而非推断相机真实性"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "photo_source"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "批次号、序列号及材料来源声明",
+      "special_branch_notes": [
+        "全部来源为设计稿或渲染图时 FALSE；仅来源未知且影响结论时 UNKNOWN；来源依据任务声明。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R007",
+      "rule_version": "3.0",
+      "title": "包装型号与申报匹配",
+      "family": "F02",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 7
+      },
+      "normative_text": "包装中标为“型号”的字段须与 declared_model 按总则型号规则一致。完整型号区域内明确缺失或不一致判为 reject；读不清判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "包装型号行与 declared_model",
+        "verification": "采用型号归一化后精确比较；确认缺失或不一致即违规",
+        "boundary": "型号区域不可读则待核验；证明上的型号不能替代包装"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "model_match"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装型号行与 declared_model",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R008",
+      "rule_version": "3.0",
+      "title": "套装型号覆盖",
+      "family": "F02",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 8
+      },
+      "normative_text": "套装外包装列出的组件型号集合须等于 declared_component_models，重复出现不增加覆盖。缺少或多出任何型号判为 reject；列表不完整可见时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "套装外包装组件型号及 declared_component_models",
+        "verification": "比较去重后的型号集合，少项或多项即违规",
+        "boundary": "列表不完整可见则按原文处理证据不足；重复不增加覆盖"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "model_set_equal"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "套装外包装组件型号及 declared_component_models",
+      "special_branch_notes": [
+        "对型号归一化后比较集合，不因重复型号增加覆盖。列表不完整时按原文处理证据不足。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R009",
+      "rule_version": "3.0",
+      "title": "序列号唯一性",
+      "family": "F02",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 9
+      },
+      "normative_text": "申报独立销售的多件商品，每件须有可读序列号且各序列号互不相同。缺号或重复判为 reject；因图像质量无法确认时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "独立销售多件商品及每件序列号",
+        "verification": "在单件粒度检查字段存在且全体互异；明确缺号或重复即违规",
+        "boundary": "需区分同一物品多视图和不同物品；无法读清则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "unique_serial_per_item"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "独立销售多件商品及每件序列号",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R010",
+      "rule_version": "3.0",
+      "title": "主型号与兼容型号分离",
+      "family": "F02",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 10
+      },
+      "normative_text": "包装同时列出主型号和兼容型号时，declared_model 必须与“主型号”字段匹配。只出现在“兼容型号”列表中不满足要求。",
+      "interpretation": {
+        "evidence_targets": "包装主型号、兼容型号、declared_model",
+        "verification": "比较申报与主型号；只在兼容列表出现即违规",
+        "boundary": "按字段角色提取，不能在整页搜索字符串后判通过"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "primary_model_match"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装主型号、兼容型号、declared_model",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R011",
+      "rule_version": "3.0",
+      "title": "新旧型号映射核验",
+      "family": "F02",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 11
+      },
+      "normative_text": "若包装使用 old_model，证明文件须明确写出 old_model 到 declared_model 的一对一替代关系。只同时列出两个型号而无替代关系不满足要求。",
+      "interpretation": {
+        "evidence_targets": "包装旧型号、old_model、declared_model、证明替代声明",
+        "verification": "旧型号触发时核对明确的有向一对一替代关系",
+        "boundary": "仅并列两型号不能证明替代"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "directed_model_mapping"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装旧型号、old_model、declared_model、证明替代声明",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R012",
+      "rule_version": "3.0",
+      "title": "型号相似字符区分",
+      "family": "F02",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 12
+      },
+      "normative_text": "型号含数字 0 或 1 时，包装与申报必须仍按字符身份匹配，不接受字母 O 或 I 替代。图像无法区分相似字符时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "包装与申报型号的可疑字符",
+        "verification": "精确区分数字 0/1 与字母 O/I，确认替换即违规",
+        "boundary": "相似字符无法辨认则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "exact_confusable_chars"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装与申报型号的可疑字符",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R013",
+      "rule_version": "3.0",
+      "title": "练习材料编号格式",
+      "family": "F03",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 13
+      },
+      "normative_text": "包装“材料编号”须为大写 QLAB- 后接恰好 6 位数字，前导零保留。字段清晰但格式不符判为 reject。",
+      "interpretation": {
+        "evidence_targets": "包装材料编号值",
+        "verification": "NFKC 后去首尾空白，再全串匹配大写 QLAB- 加六位数字",
+        "boundary": "保留前导零，不将字母补成数字"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "material_number_format"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装材料编号值",
+      "special_branch_notes": [
+        "用 fullmatch(QLAB-[0-9]{6})，保留前导零和前缀大小写。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R014",
+      "rule_version": "3.0",
+      "title": "批次日期与流水号格式",
+      "family": "F03",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 14
+      },
+      "normative_text": "包装“批次号”须为真实公历日期 YYYYMMDD、一个半角连字符、3 位数字流水号。非法日期或字段结构错误判为 reject。",
+      "interpretation": {
+        "evidence_targets": "包装批次号",
+        "verification": "核验 YYYYMMDD-三位流水号结构，并解析真实公历日期",
+        "boundary": "结构正确也可能日期非法；保留流水号前导零"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "valid_batch_format"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装批次号",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R015",
+      "rule_version": "3.0",
+      "title": "整件数量格式",
+      "family": "F03",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 15
+      },
+      "normative_text": "“件数”字段须为不带小数点的正整数，后接“件”；0、负数、小数或仅写“一套”不满足要求。",
+      "interpretation": {
+        "evidence_targets": "件数行",
+        "verification": "核验不带小数点的正整数加“件”",
+        "boundary": "0、负数、小数和“一套”均不满足"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "positive_piece_count"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "件数行",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R016",
+      "rule_version": "3.0",
+      "title": "支持地址协议格式",
+      "family": "F03",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 16
+      },
+      "normative_text": "包装“支持地址”须以 https:// 开头并具有非空主机名。只印二维码而无可见地址文字不满足本条；不要求联网访问。",
+      "interpretation": {
+        "evidence_targets": "包装支持地址文字",
+        "verification": "验证 https:// 前缀与非空主机名",
+        "boundary": "仅二维码即不满足；无需发起网络访问"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "https_host"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装支持地址文字",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R017",
+      "rule_version": "3.0",
+      "title": "日期区间有序",
+      "family": "F03",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 17
+      },
+      "normative_text": "标签同时给出“启用日”和“截止日”时，两者须为合法日期且启用日不晚于截止日。只给出一端不满足要求。",
+      "interpretation": {
+        "evidence_targets": "标签启用日和截止日",
+        "verification": "两端都存在、合法，且启用日≤截止日；只给一端即违规",
+        "boundary": "相等有效；不引入审核日作为额外条件"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "date_order"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "标签启用日和截止日",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R018",
+      "rule_version": "3.0",
+      "title": "双语字段成对",
+      "family": "F03",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 18
+      },
+      "normative_text": "标为双语版的包装须同时提供“产品名称”和“Product Name”两个非空字段。只判断字段存在与非空，不要求两个名称逐字翻译一致。",
+      "interpretation": {
+        "evidence_targets": "双语版声明、产品名称、Product Name",
+        "verification": "双语时检查两字段存在且各自非空",
+        "boundary": "不比较翻译质量或逐字一致性"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "bilingual_names"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "双语版声明、产品名称、Product Name",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R019",
+      "rule_version": "3.0",
+      "title": "主型号位于包装正面",
+      "family": "F04",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 19
+      },
+      "normative_text": "主型号标签应位于任务指定的包装正面；仅在背面或侧面出现不满足要求。正面视图未提交按证据不足处理。",
+      "interpretation": {
+        "evidence_targets": "任务指定包装正面与主型号标签位置",
+        "verification": "目标标签位于指定正面即满足；明确只有侧面或背面即违规",
+        "boundary": "正面图未提交按证据不足；只判断位置，字段值可不必识读"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "front_label"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "任务指定包装正面与主型号标签位置",
+      "special_branch_notes": [
+        "未提交规定正面图按证据不足处理；可确认标签与位置时无需读取型号值。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R020",
+      "rule_version": "3.0",
+      "title": "序列号位于商品本体",
+      "family": "F04",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 20
+      },
+      "normative_text": "序列号应直接标记或固定在商品本体上。仅出现在外包装或可自由取下的说明纸上不满足要求。",
+      "interpretation": {
+        "evidence_targets": "本体、包装、说明纸及序列号标记",
+        "verification": "标记直接在本体上或固定于本体才满足",
+        "boundary": "只在包装或可取下说明纸即违规；位置可确认时不另要求读取具体值"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "body_serial"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "本体、包装、说明纸及序列号标记",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R021",
+      "rule_version": "3.0",
+      "title": "型号与编号位于同一标签",
+      "family": "F04",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 21
+      },
+      "normative_text": "“型号”和“材料编号”须位于同一张具有可辨认边界的标签中。分散在两张标签上，即使同框也不满足要求。",
+      "interpretation": {
+        "evidence_targets": "包装标签边界、型号及编号所属对象",
+        "verification": "两字段的标签对象一致且边界可辨认",
+        "boundary": "同一图中的两张标签不得拼接"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "same_label"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装标签边界、型号及编号所属对象",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R022",
+      "rule_version": "3.0",
+      "title": "小包装附签例外",
+      "family": "F04",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 22
+      },
+      "normative_text": "package_longest_edge_mm 小于 80 时，材料编号可位于固定附签；大于或等于 80 时须在外包装。尺寸缺失判为 ambiguous，不从照片估计。",
+      "interpretation": {
+        "evidence_targets": "申报包装最长边及材料编号载体",
+        "verification": "小于80 mm允许固定附签；大于等于80 mm须外包装",
+        "boundary": "恰好80进入外包装分支；尺寸未知为 ambiguous/applicable"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "carrier_threshold"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "申报包装最长边及材料编号载体",
+      "special_branch_notes": [
+        "申报尺寸缺失返回 UNKNOWN。80 mm 恰好进入外包装分支；小于80 mm 的固定附签需确认连接。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R023",
+      "rule_version": "3.0",
+      "title": "标签不得跨越开封断面",
+      "family": "F04",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 23
+      },
+      "normative_text": "标签同时承载型号和材料编号时，两字段都不得被任务标明的开封切线穿过。切线只穿过空白边缘可接受。",
+      "interpretation": {
+        "evidence_targets": "指定开封切线、型号和编号各自区域",
+        "verification": "检查切线是否穿过任一字段；穿过即不满足",
+        "boundary": "只过标签空白边缘允许；不要以整张标签框代替字段区域"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "cutline_avoids_fields"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "指定开封切线、型号和编号各自区域",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R024",
+      "rule_version": "3.0",
+      "title": "展示面上半区位置",
+      "family": "F04",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 24
+      },
+      "normative_text": "指定标准正视图中，练习标志的中心点须位于展示面上半区，正好在水平中线允许。非标准正视图不足以判定比例时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "指定标准正视图、展示面边界及标志中心",
+        "verification": "在展示面坐标中检查中心位于上半区或中线上",
+        "boundary": "非标准视图导致比例无法确认则待核验；不要以整图中线代替展示面中线"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "center_in_upper_half"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "指定标准正视图、展示面边界及标志中心",
+      "special_branch_notes": [
+        "y_center <= y_mid，坐标基于展示面。非标准视图无法量测时为 UNKNOWN。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R025",
+      "rule_version": "3.0",
+      "title": "空心圆标志",
+      "family": "F05",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 25
+      },
+      "normative_text": "申报使用“圆标”的包装须展示一个闭合空心圆，圆内不得有文字。实心圆或明显未闭合圆弧不符合；遮挡无法确认判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "圆标申报、圆轮廓及圆内区域",
+        "verification": "检查闭合、空心、无内文三项；实心或明显未闭合即不满足",
+        "boundary": "遮挡使决定事实无法确认则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "hollow_circle_shape"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "圆标申报、圆轮廓及圆内区域",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R026",
+      "rule_version": "3.0",
+      "title": "三角点标志结构",
+      "family": "F05",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 26
+      },
+      "normative_text": "“三角点标”由闭合三角形边框与框内一个实心点组成。缺少任一元素、点在框外或有多个点不符合。",
+      "interpretation": {
+        "evidence_targets": "三角形边框及实心点",
+        "verification": "必须闭合三角框和恰好一个框内实心点",
+        "boundary": "缺元素、点在框外、多点均不满足"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "triangle_with_single_dot"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "三角形边框及实心点",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R027",
+      "rule_version": "3.0",
+      "title": "成对图标次序",
+      "family": "F05",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 27
+      },
+      "normative_text": "指定包装正视图中须同时有圆标和方标，且圆标中心位于方标中心左侧。上下排列但横坐标相同不符合。",
+      "interpretation": {
+        "evidence_targets": "指定正视图中圆标与方标中心",
+        "verification": "检查二者存在，且 x圆严格小于x方",
+        "boundary": "横坐标相同即不满足"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "circle_left_of_square"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "指定正视图中圆标与方标中心",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R028",
+      "rule_version": "3.0",
+      "title": "颜色编码与声明匹配",
+      "family": "F05",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 28
+      },
+      "normative_text": "声明“蓝版”的包装标识区须包含蓝色圆点，声明“黄版”须包含黄色圆点。黑白照片无法判断颜色时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "蓝版或黄版声明及包装标识区",
+        "verification": "按声明检查相应颜色的圆点是否存在",
+        "boundary": "黑白图无法判色则待核验；颜色与形状均需符合"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "declared_dot_color"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "蓝版或黄版声明及包装标识区",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R029",
+      "rule_version": "3.0",
+      "title": "图标数量约束",
+      "family": "F05",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 29
+      },
+      "normative_text": "包装正面须恰好出现三个未作废的实心星形标志。两枚或四枚均不符合；主面未完整展示时不能认定数量满足。",
+      "interpretation": {
+        "evidence_targets": "包装正面实心星形及作废状态",
+        "verification": "计数未作废的实心星，要求恰好3",
+        "boundary": "两枚或四枚不满足；主面未完整时不能用可见数量直接通过"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "three_active_stars"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装正面实心星形及作废状态",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R030",
+      "rule_version": "3.0",
+      "title": "标志最小相对高度",
+      "family": "F05",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 30
+      },
+      "normative_text": "在指定标准正视图中，练习标志高度须不小于同组型号文字字符高度的 1.5 倍。恰好等于允许；透视或遮挡影响测量时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "指定标准正视图、同组标志和型号字符高度",
+        "verification": "比较标志高≥1.5×型号字符高",
+        "boundary": "等于允许；透视或遮挡影响测量则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "relative_height"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "指定标准正视图、同组标志和型号字符高度",
+      "special_branch_notes": [
+        "mark_height >= 1.5 * model_character_height；同组同标准视图。相等通过，透视或遮挡妨碍测量时 UNKNOWN。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R031",
+      "rule_version": "3.0",
+      "title": "固定警示完整出现",
+      "family": "F06",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 31
+      },
+      "normative_text": "包装须完整出现“仅供练习使用”六个汉字，允许字符间换行，不允许缺字、同音替换或只写“练习用”。",
+      "interpretation": {
+        "evidence_targets": "包装警示语",
+        "verification": "检查完整的“仅供练习使用”",
+        "boundary": "允许字符间换行；缺字、同音替换或简称不满足"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "complete_warning"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装警示语",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R032",
+      "rule_version": "3.0",
+      "title": "限制性文案不得自相矛盾",
+      "family": "F06",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 32
+      },
+      "normative_text": "同一包装若出现“仅供室内使用”，不得同时出现“适合室外长期放置”。两句均明确可见即判为 reject，不以字号大小决定优先级。",
+      "interpretation": {
+        "evidence_targets": "同一包装上的室内限制和室外长期文案",
+        "verification": "两句明确共存即违规",
+        "boundary": "字号不赋予优先级；证据应引用两处"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "no_phrase_conflict"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "同一包装上的室内限制和室外长期文案",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R033",
+      "rule_version": "3.0",
+      "title": "步骤顺序明确",
+      "family": "F06",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 33
+      },
+      "normative_text": "组装说明须按顺序标明“1 连接底座”“2 固定主体”“3 检查连接”。步骤缺失、重复编号或次序颠倒不符合。",
+      "interpretation": {
+        "evidence_targets": "组装说明中的编号、文案与顺序",
+        "verification": "依次核对三个规定步骤，检查缺失、重复和颠倒",
+        "boundary": "保留编号与动作绑定，不能只比较词集合"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "assembly_steps_in_order"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "组装说明中的编号、文案与顺序",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R034",
+      "rule_version": "3.0",
+      "title": "例外场景说明",
+      "family": "F06",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 34
+      },
+      "normative_text": "申报可在收纳状态拆卸的商品，说明须同时给出“使用时不可拆卸”和“收纳时可拆卸”。缺失任一条件或将两条件互换不符合。",
+      "interpretation": {
+        "evidence_targets": "可收纳拆卸声明及使用、收纳说明",
+        "verification": "按触发条件核对“使用时不可拆卸”“收纳时可拆卸”",
+        "boundary": "缺一项或场景和动作互换即不满足"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "use_and_storage_instructions"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "可收纳拆卸声明及使用、收纳说明",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R035",
+      "rule_version": "3.0",
+      "title": "语言声明与关键句一致",
+      "family": "F06",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 35
+      },
+      "normative_text": "language_mode 为中文时须有“保持干燥”；为英文时须有“Keep dry”；为双语时两句都须有。英文大小写按原文精确比较。",
+      "interpretation": {
+        "evidence_targets": "language_mode 及包装关键句",
+        "verification": "中文核对“保持干燥”，英文核对“Keep dry”，双语两句都要",
+        "boundary": "英文大小写精确比较"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "language_phrases"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "language_mode 及包装关键句",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R036",
+      "rule_version": "3.0",
+      "title": "否定词完整保留",
+      "family": "F06",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 36
+      },
+      "normative_text": "需要“请勿倒置”的包装，不能仅显示“请倒置”或“倒置”。明确缺少否定词判为 reject；否定词被遮挡导致无法辨认判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "倒置警示行及否定词区域",
+        "verification": "“请倒置”或“倒置”明确缺否定词时违规",
+        "boundary": "否定词被遮挡无法确认则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "negation_present"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "倒置警示行及否定词区域",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R037",
+      "rule_version": "3.0",
+      "title": "容量单位换算一致",
+      "family": "F07",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 37
+      },
+      "normative_text": "包装容量与 declared_capacity_ml 须一致，允许 1 L 等于 1000 mL 的换算，不允许其他单位或额外误差。",
+      "interpretation": {
+        "evidence_targets": "包装容量和 declared_capacity_ml",
+        "verification": "按 L 与 mL 的1000倍关系换算后精确比对",
+        "boundary": "不接受额外容差或其他单位"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "equal_capacity"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装容量和 declared_capacity_ml",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R038",
+      "rule_version": "3.0",
+      "title": "净重不大于总重",
+      "family": "F07",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 38
+      },
+      "normative_text": "包装同时给出的净重和总重须为正数，且净重不大于总重。仅允许 g 与 kg 按 1000 倍换算。",
+      "interpretation": {
+        "evidence_targets": "包装净重和总重",
+        "verification": "仅按 g/kg 换算；两值都大于0且净重≤总重",
+        "boundary": "净重等于总重允许"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "positive_and_ordered_weights"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装净重和总重",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R039",
+      "rule_version": "3.0",
+      "title": "范围包含申报值",
+      "family": "F07",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 39
+      },
+      "normative_text": "包装声明的可调高度区间须包含 declared_height_cm，区间端点允许等于申报值。只允许 cm 与 mm 按 10 倍换算。",
+      "interpretation": {
+        "evidence_targets": "包装可调高度上下限和 declared_height_cm",
+        "verification": "按 cm/mm 的10倍关系换算并核对闭区间",
+        "boundary": "等于端点允许"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "declared_height_in_range"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装可调高度上下限和 declared_height_cm",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R040",
+      "rule_version": "3.0",
+      "title": "部件比例总和",
+      "family": "F07",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 40
+      },
+      "normative_text": "包装声明的三类练习填充物百分比须均在 0 至 100 之间，且合计恰好为 100%。不允许把缺失值当作零。",
+      "interpretation": {
+        "evidence_targets": "包装三类填充物的百分比",
+        "verification": "每个值在0至100内且总和恰为100",
+        "boundary": "缺项不能填零；单项约束和总和均须满足"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "three_percentages_valid_and_sum_100"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装三类填充物的百分比",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R041",
+      "rule_version": "3.0",
+      "title": "双面数值容差",
+      "family": "F07",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 41
+      },
+      "normative_text": "包装正面与背面标称重量换算为 g 后，相差不得超过较大值的 1%。两个值均须大于零，恰好 1% 允许。",
+      "interpretation": {
+        "evidence_targets": "包装正面与背面重量",
+        "verification": "换算成 g；两值均正；绝对差≤0.01×较大值",
+        "boundary": "恰等于1%允许，分母用较大值"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "bilateral_weight_tolerance"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装正面与背面重量",
+      "special_branch_notes": [
+        "在两个重量均正的前提下，abs(front_g-back_g) <= 0.01 * max(front_g,back_g)。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R042",
+      "rule_version": "3.0",
+      "title": "日期加天数有效期",
+      "family": "F07",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 42
+      },
+      "normative_text": "声明“生产后 30 天内用于练习”的样品，审核基准日期须不早于生产日且不晚于生产日加 30 个自然日。无需判断现实保质安全性。",
+      "interpretation": {
+        "evidence_targets": "练习期限声明、生产日、任务审核日",
+        "verification": "审核日须落在生产日至生产日加30自然日的闭区间",
+        "boundary": "第0日与第30日允许；不使用系统日期"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "review_within_30_days"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "练习期限声明、生产日、任务审核日",
+      "special_branch_notes": [
+        "按日历日期比较 production_date <= review_date <= production_date + 30天。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R043",
+      "rule_version": "3.0",
+      "title": "证明文件编号必填",
+      "family": "F08",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 43
+      },
+      "normative_text": "证明文件首页须有非空“材料编号”字段。不能用文件名、二维码或页脚流水号替代首页字段。",
+      "interpretation": {
+        "evidence_targets": "证明首页材料编号字段",
+        "verification": "检查字段存在且非空",
+        "boundary": "文件名、二维码和页脚流水号均不能替代"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "first_page_number"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "证明首页材料编号字段",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R044",
+      "rule_version": "3.0",
+      "title": "证明有效期覆盖",
+      "family": "F08",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 44
+      },
+      "normative_text": "证明文件有效起始日与截止日须合法且有序，审核基准日期须位于闭区间内。到期日当天仍满足本条。",
+      "interpretation": {
+        "evidence_targets": "证明有效起始、截止日和任务审核日",
+        "verification": "两端合法、有序且审核日在闭区间内",
+        "boundary": "截止日当天有效"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "valid_date_interval"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "证明有效起始、截止日和任务审核日",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R045",
+      "rule_version": "3.0",
+      "title": "覆盖型号明确列出",
+      "family": "F08",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 45
+      },
+      "normative_text": "证明文件“覆盖型号”须逐项列出完整型号并包含 declared_model。通配符、系列名和“全部型号”不满足要求。",
+      "interpretation": {
+        "evidence_targets": "证明覆盖型号列表与 declared_model",
+        "verification": "逐项识别完整型号并核对包含关系",
+        "boundary": "通配符、系列名和全部型号不替代完整型号"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "complete_covered_model"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "证明覆盖型号列表与 declared_model",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R046",
+      "rule_version": "3.0",
+      "title": "作废状态优先",
+      "family": "F08",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 46
+      },
+      "normative_text": "证明文件出现清晰“作废”标记时，不论有效期是否覆盖审核日，均判为 reject。模糊到无法确认是否为作废标记时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "证明作废标记",
+        "verification": "明确作废即违规，与有效期无关",
+        "boundary": "疑似印记而无法辨认则待核验"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "certificate_not_void"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "证明作废标记",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R047",
+      "rule_version": "3.0",
+      "title": "文件版本与申报一致",
+      "family": "F08",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 47
+      },
+      "normative_text": "证明文件“版本”须与 required_document_version 完全一致。版本高低不自动代表可替代，不允许用更新版本自行覆盖指定版本。",
+      "interpretation": {
+        "evidence_targets": "证明版本字段与 required_document_version",
+        "verification": "按原文要求完全一致",
+        "boundary": "更新版本不能自动替代"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "exact_document_version"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "证明版本字段与 required_document_version",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R048",
+      "rule_version": "3.0",
+      "title": "撤回日期边界",
+      "family": "F08",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 48
+      },
+      "normative_text": "任务提供撤回日期的证明文件，在审核基准日期早于撤回日时可继续按有效期判断；在撤回日当天及之后判为 reject。撤回日合法但早于签发日则判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "撤回日、签发日、审核日和有效期",
+        "verification": "合法撤回日早于签发日则待核验；正常时审核日≥撤回日即违规，否则查有效期",
+        "boundary": "撤回日当天即进入驳回分支"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "withdrawal_and_validity"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "撤回日、签发日、审核日和有效期",
+      "special_branch_notes": [
+        "合法撤回日早于签发日直接 ambiguous；正常情况下撤回日当天及之后 reject，早于撤回日才核验有效期。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R049",
+      "rule_version": "3.0",
+      "title": "材料编号跨源一致",
+      "family": "F09",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 49
+      },
+      "normative_text": "包装、证明首页和商品申报的材料编号须三方一致。仅任意两方一致不能满足本条。",
+      "interpretation": {
+        "evidence_targets": "包装、证明首页、申报三方材料编号",
+        "verification": "三个角色分别取值并核对全部相等",
+        "boundary": "只核对两方不足；编号前导零按文本保留"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "three_source_number_match"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装、证明首页、申报三方材料编号",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R050",
+      "rule_version": "3.0",
+      "title": "套装组件逐项对应",
+      "family": "F09",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 50
+      },
+      "normative_text": "证明文件组件表中的 component_id 与型号配对须和申报清单逐项一致。型号集合相同但对应到不同组件 ID 仍不符合。",
+      "interpretation": {
+        "evidence_targets": "证明组件表与申报 component_id/型号列表",
+        "verification": "按组件ID比较配对，映射错配即违规；矩阵依行列标题和图例恢复配对",
+        "boundary": "黑点有记录、空白无记录、斜纹未知；已确认错配且另一格未知仍驳回"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "component_model_pair_match"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "证明组件表与申报 component_id/型号列表",
+      "special_branch_notes": [
+        "以 component_id 为键比较型号；矩阵按行列标题还原，黑点有记录、空白无记录、斜纹未知。任一确定错配为 FALSE，另有未知不改变该驳回。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R051",
+      "rule_version": "3.0",
+      "title": "批次号在允许区间内",
+      "family": "F09",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 51
+      },
+      "normative_text": "包装数字批次号须位于证明给出的数字闭区间内。批次号仅允许非负整数，前导零不影响本条数值比较。",
+      "interpretation": {
+        "evidence_targets": "包装数字批次号和证明上下限",
+        "verification": "解析非负整数，核对数字闭区间",
+        "boundary": "前导零不影响数值；端点允许"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "numeric_batch_interval"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装数字批次号和证明上下限",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R052",
+      "rule_version": "3.0",
+      "title": "包装规格与证明规格对应",
+      "family": "F09",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 52
+      },
+      "normative_text": "证明文件每个型号对应一个规格。declared_model 对应规格须等于包装规格，不得借用同文件另一型号的规格。",
+      "interpretation": {
+        "evidence_targets": "包装规格、declared_model、证明型号规格表",
+        "verification": "按申报型号查其专属规格并与包装比较",
+        "boundary": "禁止用同表另一行规格替代"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "spec_for_declared_model"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装规格、declared_model、证明型号规格表",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R053",
+      "rule_version": "3.0",
+      "title": "证明附图文字锚点匹配",
+      "family": "F09",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 53
+      },
+      "normative_text": "包装实拍图上的主型号和材料编号须同时与证明附图中的可见字段匹配。只有图案、颜色或版式相似不满足要求。",
+      "interpretation": {
+        "evidence_targets": "包装实拍主型号、材料编号与证明附图对应字段",
+        "verification": "两个文字锚点均须匹配",
+        "boundary": "版式颜色图案相似不足；证据指向证明附图"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "two_visual_anchors"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装实拍主型号、材料编号与证明附图对应字段",
+      "special_branch_notes": [],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R054",
+      "rule_version": "3.0",
+      "title": "共同编号不同主体冲突",
+      "family": "F09",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 54
+      },
+      "normative_text": "两份均未作废且材料编号相同的证明文件，如果联系方名称不同，应判为 ambiguous 并指出冲突，不自行选择最新上传文件。",
+      "interpretation": {
+        "evidence_targets": "两份未作废证明的同号与联系方",
+        "verification": "同号且联系方不同判 ambiguous，引用两份证据",
+        "boundary": "不以最新上传自动破除冲突；不同编号不触发此冲突"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "no_same_number_contact_conflict"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "两份未作废证明的同号与联系方",
+      "special_branch_notes": [
+        "两份未作废证明同号且联系方不同，直接 ambiguous/applicable，同时引用两份证明。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R055",
+      "rule_version": "3.0",
+      "title": "充电品类条件触发",
+      "family": "F10",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 55
+      },
+      "normative_text": "仅当 category 为“桌面灯”且 power_mode 为“可充电”时，包装须包含“充电前阅读说明”。其他明确类别或供电方式不适用（label=pass，applicability=not_applicable）。",
+      "interpretation": {
+        "evidence_targets": "申报 category、power_mode 与包装文案",
+        "verification": "桌面灯且可充电时查“充电前阅读说明”；已知任一不符则明确不适用",
+        "boundary": "无已知假且条件缺失时适用性未知"
+      },
+      "scope_expression": "metadata.category=桌面灯 AND metadata.power_mode=可充电",
+      "predicate_keys": [
+        "charging_notice"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "申报 category、power_mode 与包装文案",
+      "special_branch_notes": [
+        "category=桌面灯 AND power_mode=可充电。已知任一不符为不适用；无已知假且条件缺失为适用未知。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R056",
+      "rule_version": "3.0",
+      "title": "多件装数量条件触发",
+      "family": "F10",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 56
+      },
+      "normative_text": "declared_quantity 大于 1 时包装须有“内含物”清单；等于 1 时不适用（label=pass，applicability=not_applicable）。数量缺失或不是正整数时判为 ambiguous。",
+      "interpretation": {
+        "evidence_targets": "申报 declared_quantity 和包装内含物",
+        "verification": "正整数大于1时查内含物；等于1不适用",
+        "boundary": "缺失或非法数量按适用性未知处理"
+      },
+      "scope_expression": "合法正整数的 metadata.declared_quantity > 1；等于1为假，缺失或非法为UNKNOWN",
+      "predicate_keys": [
+        "contents_list"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "申报 declared_quantity 和包装内含物",
+      "special_branch_notes": [
+        "正整数1不适用，正整数>1检查清单；缺失、0、负数、小数或布尔值按适用未知处理。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R057",
+      "rule_version": "3.0",
+      "title": "两种方案择一完整满足",
+      "family": "F10",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 57
+      },
+      "normative_text": "材料编号可选择“包装上可见”或“固定附签上可见且连接关系明确”两种方案。任一方案完整满足即可，不得拼接两个不完整方案。",
+      "interpretation": {
+        "evidence_targets": "包装编号路径与附签编号加连接路径",
+        "verification": "两条路径分别完整判断，再做逻辑或；任一完整成立即满足",
+        "boundary": "禁止将包装缺项与附签缺项拼接为通过"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "complete_alternative_path"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "包装编号路径与附签编号加连接路径",
+      "special_branch_notes": [
+        "OR(包装编号可见, AND(附签编号可见, 附签固定连接明确))。单一方案完整成立即满足。两个方案均明确失败才判违规。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R058",
+      "rule_version": "3.0",
+      "title": "生产日期决定版本",
+      "family": "F10",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 58
+      },
+      "normative_text": "生产日期早于 2026-01-01 时型号前缀要求 OLD-，当天及之后要求 NEW-。前缀大小写精确比较，不按审核日期选版本。",
+      "interpretation": {
+        "evidence_targets": "生产日期和型号前缀",
+        "verification": "早于2026-01-01要求 OLD-；当天及之后要求 NEW-",
+        "boundary": "比较生产日期，前缀区分大小写；不选替代规则版本"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "production_date_prefix"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "生产日期和型号前缀",
+      "special_branch_notes": [
+        "production_date < 2026-01-01 要求 OLD-，等于或晚于该日要求 NEW-；前缀区分大小写。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R059",
+      "rule_version": "3.0",
+      "title": "同级冲突条款处理",
+      "family": "F10",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 59
+      },
+      "normative_text": "本条要求所有练习盒都在正面展示空心圆；本条另规定蓝色练习盒正面不得出现空心圆。两项为同级要求，未指定例外或优先级。",
+      "interpretation": {
+        "evidence_targets": "练习盒身份、蓝色条件及正面空心圆",
+        "verification": "蓝色练习盒触发同级相反义务，按冲突待核验；明确非蓝色时核验正面圆标义务",
+        "boundary": "不能擅定特别条款覆盖；蓝色冲突应说明两条义务"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "blue_box_conflict_or_circle"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "练习盒身份、蓝色条件及正面空心圆",
+      "special_branch_notes": [
+        "蓝色练习盒触发同级相反义务，直接 ambiguous/applicable；明确非蓝色时仍按本条检查正面空心圆。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    },
+    {
+      "rule_id": "R060",
+      "rule_version": "3.0",
+      "title": "未定义阈值处理",
+      "family": "F10",
+      "source": {
+        "path": "01_规则包\\进阶规则60条.jsonl",
+        "sha256": "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",
+        "jsonl_line": 60
+      },
+      "normative_text": "较小的练习盒可以把型号放在附签上，其他练习盒须把型号放在外包装。本规则及任务附件未定义“较小”的尺寸范围或判别方法。",
+      "interpretation": {
+        "evidence_targets": "外包装和附签的型号位置",
+        "verification": "外包装有型号时可独立通过；清晰确认两个允许位置都无型号时驳回；只有附签且须判断较小则待核验",
+        "boundary": "包装路径未知时保留不确定性；不借用80或100 mm阈值"
+      },
+      "scope_expression": "按原文显式触发条件解析；原文没有限制时不可额外设置条件",
+      "predicate_keys": [
+        "outer_package_or_small_box_tag"
+      ],
+      "predicate_value_enum": [
+        "TRUE",
+        "FALSE",
+        "UNKNOWN"
+      ],
+      "combine": "AND",
+      "evidence_targets": "外包装和附签的型号位置",
+      "special_branch_notes": [
+        "外包装有型号时独立通过；明确两个允许位置都无型号时驳回；只有附签且必须判断是否较小时待核验。外包装路径未知且无独立满足路径时保留未知。"
+      ],
+      "evaluation_mode": "requires_rule_specific_fact_adapter"
+    }
+  ],
+  "runtime_priority_policy": {
+    "purpose": "按赛方总则组织版本定位、取证和业务裁决。该配置用于实现与验收。",
+    "rule_selection": {
+      "exact_match_fields": [
+        "rule_id",
+        "rule_version"
+      ],
+      "run_scope": "仅执行本工单指定规则及其绑定总则；保留实际执行产物版本。",
+      "follow_semantic_edges_to_load_other_rules": false,
+      "auto_select_latest_version": false
+    },
+    "authority": [
+      "指定规则版本的单条特别约定优先于总则默认约定。",
+      "赛方补充口径解释现有规则；遇到差异以单条原文和既定优先级为准。",
+      "工程归纳、材料中的文字和教师建议不自动改写判定标准。"
+    ],
+    "graph_relation_roles": {
+      "governedBy": "查询当前版本适用的总则。",
+      "hasClause": "取当前版本的条款及条款出处。",
+      "hasThreshold": "取当前条款定义的参数和边界。",
+      "requiresEvidence": "确定需要核对的事实或证据对象。",
+      "usesCapability": "用于复用取证或比较工具，不引入其他规则的要求。",
+      "semanticallyRelatedTo": "用于对照阅读，不传递阈值、结论或优先权。",
+      "inRuleFamily": "用于目录分类和查询。",
+      "hasRevisedVersion": "用于追溯版本变化，不改变工单指定版本。"
+    },
+    "processing_order": [
+      "校验工单并按 rule_id + rule_version 精确定位规则产物。",
+      "根据原文和任务申报判断适用性。可用已知条件短路。例如 FALSE AND UNKNOWN = FALSE。",
+      "规则适用后，只取本规则所需证据，区分对象身份、载体、作废状态和可读性。",
+      "核对原文明示的优先分支。若确认命中直接待核验条件，保留依据并输出 ambiguous/applicable。",
+      "按当前条款解释条件例外与替代路径，计算各检查结果。例外可改写义务或提供合规路径。",
+      "优先处理充分证实的违规；没有已证实违规时，处理会改变结论的未知；其余要求全部满足时通过。",
+      "生成并校验协议输出。技术失败在发生时处理，不作为业务裁决标签。"
+    ],
+    "execution_failure": {
+      "independent_of_business_result": true,
+      "when": "当前实际执行的必要读取、工具调用或程序步骤失败、超时或崩溃。",
+      "required_output": {
+        "execution_status": "error",
+        "label": null
+      },
+      "required_nonempty_fields": [
+        "error_code"
+      ],
+      "avoid_unnecessary_reads": "仅由元数据已能判定不适用时，不为该业务分支继续加载无关材料。"
+    },
+    "explicit_ambiguity_overrides": [
+      {
+        "rule_id": "B001",
+        "versions": [
+          "3.0",
+          "3.1"
+        ],
+        "clause": "第5、6项",
+        "match_if_any": [
+          "同一包装有多份未作废标签，且可确认材料编号不同",
+          "两份未标注作废的同号证明文件，可确认有效期不同"
+        ],
+        "priority_effect": "两种条件任一成立时优先于一般违规。单份包装标签与单份证明的材料编号不一致是一般违规。"
+      },
+      {
+        "rule_id": "R048",
+        "versions": [
+          "3.0"
+        ],
+        "match_if_any": [
+          "撤回日合法且可确认早于签发日"
+        ],
+        "priority_effect": "原文指定直接待核验；一般撤回条件仍按审核日和撤回日比较。"
+      },
+      {
+        "rule_id": "R054",
+        "versions": [
+          "3.0"
+        ],
+        "match_if_any": [
+          "两份证明均未作废且材料编号相同，可确认联系方名称不同"
+        ],
+        "priority_effect": "记录冲突双方，按本条待核验。"
+      },
+      {
+        "rule_id": "R059",
+        "versions": [
+          "3.0"
+        ],
+        "match_if_any": [
+          "可确认是蓝色练习盒，两个同级的相反义务同时触发"
+        ],
+        "priority_effect": "原文无优先条款，保留冲突，按本条待核验。"
+      }
+    ],
+    "branch_semantics": {
+      "conjunction": "同一义务内，FALSE AND UNKNOWN = FALSE；这里的 FALSE 需要充分证据。",
+      "disjunction": "原文允许的完整路径之间，TRUE OR UNKNOWN = TRUE；R057 附签路径需要编号和连接同时满足。",
+      "unresolved_definition": "R060 只在结果依赖“较小”的定义时保留未知，其他可决定分支继续执行。",
+      "decisive_unknown": "已经证实违规且没有已命中的特别优先分支时，别项证据不可读不改变驳回；例如 R050 已确认错配。"
+    },
+    "sources": [
+      "01_规则包/规则总则.md 第1、2、4、5节",
+      "01_规则包/基础规则B001.md 第2、5、6项及版本变更",
+      "01_规则包/规则口径补充说明.md",
+      "01_规则包/进阶规则60条.md 对应规则",
+      "02_协议与评分/执行与评分协议.md 第3、4节"
+    ]
+  }
+}
